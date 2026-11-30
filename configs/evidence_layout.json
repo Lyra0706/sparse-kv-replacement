@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "manifest": "EVIDENCE_MANIFEST.csv",
+  "checksums": "SHA256SUMS.txt",
+  "levels": {
+    "LEVEL_1_REPLAY_READY": "level_1_replay_ready",
+    "LEVEL_2_TRACE_COMPLETE": "level_2_trace_complete",
+    "LEVEL_3_FULL_CURRENT_EVIDENCE": "level_3_full_current_evidence"
+  },
+  "logical_locations": {
+    "replay_event_caches": "analysis/layer_profile_scaleup/event_caches",
+    "accepted_normalized_traces": "analysis/layer_profile_scaleup/traces",
+    "block_maps": "analysis/layer_profile_scaleup/event_caches",
+    "result_tables": "analysis/final_contract_capacity_audit/results",
+    "capacity_control_inputs": "analysis/layer_profile_scaleup/results"
+  }
+}

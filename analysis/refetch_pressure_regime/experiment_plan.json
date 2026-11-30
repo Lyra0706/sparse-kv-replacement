@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "experiment": "Experiment 5B — Causal Refetch-Pressure Regime Map",
+  "frozen_at": "2026-08-27 America/New_York",
+  "frozen_before_prediction_results": true,
+  "cpu_only": true,
+  "collect_regenerate_or_modify_gpu_traces": false,
+  "modify_prior_experiment_artifacts": false,
+  "block_bytes": 4096,
+  "decode_steps": 128,
+  "suites": {
+    "A1": {"model": "model_a", "context_tokens": 1024, "k_bound": 72, "uniform2_capacity_per_domain": 144, "requests": 15},
+    "A2": {"model": "model_a", "context_tokens": 2048, "k_bound": 72, "uniform2_capacity_per_domain": 144, "requests": 15},
+    "A3": {"model": "model_a", "context_tokens": 4096, "k_bound": 72, "uniform2_capacity_per_domain": 144, "requests": 30},
+    "B1": {"model": "model_b", "context_tokens": 2048, "k_bound": 120, "uniform2_capacity_per_domain": 240, "requests": 15},
+    "B2": {"model": "model_b", "context_tokens": 4096, "k_bound": 120, "uniform2_capacity_per_domain": 240, "requests": 9}
+  },
+  "population": {
+    "selection": "primary_frozen_test pool_ids from Experiment 4B split_manifest.csv intersected with each suite event-cache rollup",
+    "suite_request_variants": 84,
+    "public_source_groups": 30,
+    "statistical_unit": "public source request pool_id; suite/context variants remain grouped",
+    "datasets": ["qasper", "hotpotqa", "gov_report"]
+  },
+  "immutable_inputs": [
+    {"path": "analysis/layer_profile_scaleup/results/split_manifest.csv", "bytes": 23142, "sha256": "91165e50e5ccd7a4a37e3f78223637e804f6e34c9026f555d93c9313c245e888"},
+    {"path": "analysis/layer_profile_scaleup/results/profile_allocations.csv", "bytes": 2981420, "sha256": "f2db938a8568536ea17b4fd76556a9da29cb3996aba51f61ca209d15064d5d56"},
+    {"path": "analysis/layer_profile_scaleup/results/matched_hbm_results.csv", "bytes": 32679, "sha256": "07f8f88347397f1c3811ae6417036212077b9ba6d2ea01b77421f4a7b3ff1dfc"},
+    {"path": "analysis/layer_profile_scaleup/results/domain_curves_A1.csv", "bytes": 4697745, "sha256": "b13a0ca67cf118b2b73c31b297969baad9ee9e586447d8e463278184b4c3452e"},
+    {"path": "analysis/layer_profile_scaleup/results/domain_curves_A2.csv", "bytes": 4707311, "sha256": "155cd7cb94b23841c4d4f93ece3d96995df393bc031d9d16460e21cd1291af0b"},
+    {"path": "analysis/layer_profile_scaleup/results/domain_curves_A3.csv", "bytes": 6284573, "sha256": "e6d9448549278eda71abfba984e114ef1a20ddc480d25ee860a1ce53ff2881e0"},
+    {"path": "analysis/layer_profile_scaleup/results/domain_curves_B1.csv", "bytes": 6129158, "sha256": "5aee6faa7459bad0c1e9d58411ba2326eb1e3e6485db3517feef328e0a9b35ab"},
+    {"path": "analysis/layer_profile_scaleup/results/domain_curves_B2.csv", "bytes": 5312445, "sha256": "19809b0f399f5adc69f63d5836a832809ae1d6fb6f6500a9d21dbc6bf49d80dd"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/A1/event_cache_rollup.csv", "bytes": 15301, "sha256": "c6ee966e865d96089e5a3e998ff20cedfd7ef00ded206bda8c363250824135fc"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/A2/event_cache_rollup.csv", "bytes": 15301, "sha256": "bcfef97f6404afad74afba3c068cbb66daa0f67d0b95bef1c9bc5e1a9cc3bfdb"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/A3/event_cache_rollup.csv", "bytes": 20336, "sha256": "e45e83810ba0f80214f39fa16627cb8ba0eef7336875fe53237b048dcc448b5e"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/B1/event_cache_rollup.csv", "bytes": 15301, "sha256": "d9f9c8164cfd1af895a28c8c65827c096e31a608e55ddd6737b17e1fdae50f7e"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/B2/event_cache_rollup.csv", "bytes": 13287, "sha256": "cb4d923522159d008d915253e0a59d8395e94fc4a8cbd8997abe8dcccf3eacc1"},
+    {"path": "analysis/metric_contract_context_disambiguation/audit_plan.json", "bytes": 5068, "sha256": "e9e51f0b3a926c6a33639c3f7ccd562a175d7742c581ed24cd34efbf3cd2a7cc"},
+    {"path": "analysis/metric_contract_context_disambiguation/results/context_headroom_scaling.csv", "bytes": 2654, "sha256": "1e1b74d59440ad91ca158bc4d515cdd4c0fd983913651b6ed35bdd99ab6df507"},
+    {"path": "analysis/metric_contract_context_disambiguation/results/allocation_audit.csv", "bytes": 12316, "sha256": "179164b9f34efd2037ed5a4eb16cde27c20339464530431e8dd7b96f5504b785"}
+  ],
+  "event_payload_integrity": {
+    "root": "the frozen suite event_cache_rollup.csv hash",
+    "verification_chain": "rollup event_cache_suite_checksum -> outer JSON suite_checksum -> outer CSV manifest_checksum -> inner events.jsonl and block_id_map.json payload SHA-256",
+    "selected_payloads_must_all_verify": true
+  },
+  "prefix_contract": {
+    "horizons": [8, 16, 32, 64],
+    "boundary": "include an event iff decode_step < H; the stream reader stops at the first event with decode_step >= H",
+    "primary_horizon": 32,
+    "sensitivity_horizons": [16, 64],
+    "diagnostic_horizon": 8,
+    "domain_policy": "event-atomic ordinary LRU independently per layer at capacity 2*k_bound; aggregate exact charged H2D across layers",
+    "charged_h2d": "demand misses excluding blocks born in the same event"
+  },
+  "features": {
+    "prefix_refetch_pressure": "(prefix_lru_h2d_blocks - prefix_first_touch_h2d_blocks) / prefix_lru_h2d_blocks; zero if denominator is zero",
+    "prefix_lru_miss_fraction": "charged LRU H2D / chargeable demand references, where a chargeable reference is a demanded block not born in the same event",
+    "prefix_first_touch_fraction": "demand-only first-touch H2D / chargeable demand references",
+    "prefix_unique_demand_over_capacity": "unique chargeable demanded (layer,block) pairs / total Uniform2K slots across request layers",
+    "prefix_cache_occupancy": "mean post-event LRU resident slots / per-domain capacity across all included layer events",
+    "prefix_evictions_per_demand_block": "capacity evictions / chargeable demand references",
+    "prefix_reuse_hit_fraction": "LRU hits among chargeable demand references previously demanded in that layer / such reuse opportunities; zero if none",
+    "mean_consecutive_demand_jaccard": "mean Jaccard similarity of consecutive chargeable demand sets within each layer; empty-union similarity is one",
+    "p95_consecutive_demand_churn": "linear-interpolated 95th percentile of one minus consecutive-demand Jaccard",
+    "generated_page_write_fraction": "write references / (raw demand references + write references); zero if denominator is zero",
+    "model_id": "model_a=0; model_b=1",
+    "context_tokens": "suite context length in tokens",
+    "context_over_k_bound": "context_tokens / k_bound"
+  },
+  "feature_prohibitions": [
+    "future requests",
+    "events at decode_step >= H",
+    "future demand or reuse",
+    "Belady values",
+    "complete-trace K_peak",
+    "held-out miss curves",
+    "full-horizon labels",
+    "request IDs or sample IDs as numeric/categorical predictors"
+  ],
+  "full_horizon_targets": {
+    "primary": "full_belady_reduction=(lru_h2d-belady_h2d)/lru_h2d",
+    "secondary": {
+      "full_removable_fraction": "(lru_h2d-demand_only_first_touch_h2d)/lru_h2d",
+      "full_capacity_oracle_reduction": "(lru_h2d-capacity_oracle_h2d)/lru_h2d",
+      "full_frozen_full_layer_reduction": "(lru_h2d-frozen_full_layer_h2d)/lru_h2d"
+    },
+    "role": "offline labels only; never imported or read by prefix feature code"
+  },
+  "regimes": {
+    "LOW": "full_belady_reduction < 0.02",
+    "MEDIUM": "0.02 <= full_belady_reduction < 0.08",
+    "HIGH": "full_belady_reduction >= 0.08"
+  },
+  "grouped_folds": {
+    "count": 5,
+    "group_key": "pool_id",
+    "assignment": "within each dataset, sort pool_id by numeric suffix; fold_id=(numeric_suffix-10) mod 5",
+    "mapping": {
+      "fold_0": ["qasper_10", "qasper_15", "hotpotqa_10", "hotpotqa_15", "gov_report_10", "gov_report_15"],
+      "fold_1": ["qasper_11", "qasper_16", "hotpotqa_11", "hotpotqa_16", "gov_report_11", "gov_report_16"],
+      "fold_2": ["qasper_12", "qasper_17", "hotpotqa_12", "hotpotqa_17", "gov_report_12", "gov_report_17"],
+      "fold_3": ["qasper_13", "qasper_18", "hotpotqa_13", "hotpotqa_18", "gov_report_13", "gov_report_18"],
+      "fold_4": ["qasper_14", "qasper_19", "hotpotqa_14", "hotpotqa_19", "gov_report_14", "gov_report_19"]
+    },
+    "architecture_rule_train_folds": [0, 1, 2, 3],
+    "architecture_rule_heldout_fold": 4,
+    "additional_evaluations": ["leave_one_suite_out", "leave_one_workload_out", "cross_model_A_to_B", "cross_model_B_to_A"]
+  },
+  "predictors": {
+    "context_only": {"kind": "ridge_linear", "features": ["context_tokens"]},
+    "model_context": {"kind": "ridge_linear", "features": ["model_id", "context_tokens"]},
+    "context_over_k": {"kind": "ridge_linear", "features": ["context_over_k_bound"]},
+    "lru_miss_fraction_only": {"kind": "isotonic_and_scalar_threshold", "features": ["prefix_lru_miss_fraction"]},
+    "pressure_primary": {"kind": "increasing_isotonic_for_continuous_and_two_thresholds_for_regime", "features": ["prefix_refetch_pressure"]},
+    "pressure_plus_unique": {"kind": "ridge_linear", "features": ["prefix_refetch_pressure", "prefix_unique_demand_over_capacity"]},
+    "full_causal_linear": {"kind": "ridge_linear_optional_diagnostic", "features": ["prefix_refetch_pressure", "prefix_lru_miss_fraction", "prefix_first_touch_fraction", "prefix_unique_demand_over_capacity", "prefix_cache_occupancy", "prefix_evictions_per_demand_block", "prefix_reuse_hit_fraction", "mean_consecutive_demand_jaccard", "p95_consecutive_demand_churn", "generated_page_write_fraction", "model_id", "context_tokens"]}
+  },
+  "training": {
+    "ridge_alpha_grid": [0.0, 0.01, 0.1, 1.0, 10.0, 100.0],
+    "ridge_selection": "inner grouped folds on training data only; minimize MAE; ties choose smaller alpha",
+    "standardization": "training mean and population standard deviation only; zero-variance columns use scale one",
+    "isotonic": "increasing pool-adjacent-violators fit on training rows; endpoint-clipped piecewise-constant prediction",
+    "scalar_threshold_search": "candidate cut points are -infinity, midpoints of sorted unique training values, and +infinity; maximize training macro F1, then balanced accuracy, then choose lexicographically smaller finite thresholds",
+    "ridge_regime_prediction": "apply frozen target boundaries 0.02 and 0.08 to continuous prediction",
+    "no_heldout_tuning": true
+  },
+  "architecture_rule": {
+    "default": "two thresholds over prefix_refetch_pressure at H=32",
+    "optional_second_feature": "prefix_unique_demand_over_capacity",
+    "material_benefit_required": "training grouped-CV MAE improves by at least 10% or macro F1 by at least 0.05 versus pressure_primary",
+    "selection_data": "architecture_rule_train_folds only",
+    "heldout_evaluation": "apply unchanged to architecture_rule_heldout_fold",
+    "runtime_state_accounting": "report counters and exact fixed-width per-request bytes assuming uint64 counters and float64 derived values; exclude cache-policy state already required by ordinary LRU"
+  },
+  "metrics": {
+    "continuous": ["spearman", "pearson", "mae_percentage_points", "median_absolute_error_percentage_points", "predicted_decile_calibration"],
+    "regime": ["macro_f1", "balanced_accuracy", "confusion_matrix", "high_recall", "false_high_rate_on_low"],
+    "bootstrap": {"resamples": 10000, "seed": 55002, "unit": "pool_id group", "interval": "percentile 95%"},
+    "subgroups": ["suite", "workload", "model", "context"]
+  },
+  "verdict_precedence": [
+    "INPUT_REPRODUCTION_FAILED",
+    "GO_CAL_PRESSURE_REGIME_CHARACTERIZATION",
+    "INCONCLUSIVE_NEED_CROSS_FAMILY",
+    "GO_CAL_NARROW_DESCRIPTIVE_CHARACTERIZATION",
+    "NO_GO_CAL_CHARACTERIZATION"
+  ],
+  "verdict_rules": {
+    "INPUT_REPRODUCTION_FAILED": "any immutable input or Experiment 5A integer reproduction mismatch",
+    "GO_CAL_PRESSURE_REGIME_CHARACTERIZATION": "all nine user-specified gates pass at H=32: overall Spearman>=0.75; each-model Spearman>=0.60; grouped OOF MAE<=2.5pp; macro F1>=0.80; HIGH recall>=0.85; false-HIGH-on-LOW<=0.10; leave-one-suite-out macro F1>=0.70 for at least four suites; improvement over strongest context/model baseline is MAE>=20% or macro F1>=0.10; no future information",
+    "INCONCLUSIVE_NEED_CROSS_FAMILY": "both within-model H=32 Spearman values are >=0.60 and at least one cross-model direction has Spearman<0.50 or macro F1<0.65",
+    "GO_CAL_NARROW_DESCRIPTIVE_CHARACTERIZATION": "reproduction passes; overall H=32 Spearman is in [0.50,0.75) or macro F1 is in [0.65,0.80); Experiment 5A context/decomposition remains reproduced; pressure improves MAE by >=5% or macro F1 by >=0.03 over the strongest context/model-only baseline",
+    "NO_GO_CAL_CHARACTERIZATION": "none of the preceding non-input verdict conditions applies"
+  },
+  "recommendation_mapping": {
+    "GO_CAL_PRESSURE_REGIME_CHARACTERIZATION": "PROCEED_TO_CAL_DRAFT",
+    "GO_CAL_NARROW_DESCRIPTIVE_CHARACTERIZATION": "PROCEED_TO_NARROW_DESCRIPTIVE_CAL_DRAFT",
+    "INCONCLUSIVE_NEED_CROSS_FAMILY": "VALIDATE_ON_A_DIFFERENT_MODEL_FAMILY",
+    "NO_GO_CAL_CHARACTERIZATION": "STOP_CAL_CHARACTERIZATION",
+    "INPUT_REPRODUCTION_FAILED": "REPAIR_INPUT_REPRODUCTION"
+  },
+  "conditional_paper_outputs": "create paper_positioning.md and cal_evidence_plan.md only for either CAL GO verdict; do not draft a paper"
+}

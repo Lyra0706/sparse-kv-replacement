@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "experiment": "Experiment 4B - Scale and Generalization of Static Layer Residency Profiles",
+  "frozen_before_scale_trace_collection_and_profile_results": true,
+  "inputs": {
+    "experiment4a_reproduction_sha256": "d1098130e7d3d5bd620c71620fb10995b06aca46b71763af199a1d6b184a143b",
+    "public_pool_manifest_sha256": "a34f94009e753b663d76e4d00e88911f748c5c8ad4647bc140d54c2701e949f8",
+    "split_manifest_sha256": "91165e50e5ccd7a4a37e3f78223637e804f6e34c9026f555d93c9313c245e888",
+    "selector_bound_audit_sha256": "bc1d2ff63232eee4764175d6cfd287c239ff5d9dbe41ac2c188d211488b07465",
+    "selector_bound_proof_sha256": "719e989161168f07882bee7db6a8d8d3c0488c4271a89761102c9a98ae8533a2",
+    "longbench_dataset": "THUDM/LongBench",
+    "longbench_dataset_revision": "5e628be450b7e67fb7ae6e201bd6d8f7056f7672",
+    "longbench_code_revision": "2e00731f8d0bff23dc4325161044d0ed8af94c1e",
+    "workloads": ["qasper", "hotpotqa", "gov_report"],
+    "primary_pool_requests": 60,
+    "requests_per_workload": 20,
+    "experiment4a_rows_excluded_from_primary_pool": 9,
+    "selection_uses_cache_outcomes": false
+  },
+  "models": {
+    "model_a": {
+      "model_id": "HuggingFaceTB/SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "architecture": "llama",
+      "hidden_layers": 30,
+      "sparse_layers": [2, 29],
+      "sparse_layer_count": 28,
+      "query_heads": 9,
+      "kv_heads": 3,
+      "head_dim": 64,
+      "dtype": "float16",
+      "k_bound": 72,
+      "block_bytes": 4096
+    },
+    "model_b": {
+      "model_id": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+      "architecture": "llama",
+      "hidden_layers": 32,
+      "sparse_layers": [2, 31],
+      "sparse_layer_count": 30,
+      "query_heads": 15,
+      "kv_heads": 5,
+      "head_dim": 64,
+      "dtype": "bfloat16",
+      "k_bound": 120,
+      "block_bytes": 4096
+    }
+  },
+  "selector_contract": {
+    "page_size_tokens": 16,
+    "page_budget": 8,
+    "k_bound_formula": "num_query_heads * page_budget",
+    "cache_domain": ["request_id", "layer_id"],
+    "all_query_heads_processed_in_one_event": true,
+    "sequential_head_group_architecture_assumed": false,
+    "static_capacity_minimum": "1.0 * k_bound",
+    "emergency_growth": "forbidden and unnecessary for the frozen selector",
+    "runtime_resize_events": 0,
+    "future_k_peak_used": false
+  },
+  "semantic_gate": {
+    "tolerance": 0.005,
+    "model_a_regression": {"setting": "a_1024", "pool_id": "qasper_00", "input_tokens": 1024, "decode_steps": 8, "mode": "strict"},
+    "model_b_short": {"setting": "b_128", "pool_id": "qasper_00", "input_tokens": 128, "decode_steps": 4, "mode": "strict"},
+    "model_b_1k": {"setting": "b_1024", "pool_id": "hotpotqa_00", "input_tokens": 1024, "decode_steps": 8, "mode": "strict"},
+    "model_b_gqa_boundary": {"setting": "b_128", "pool_id": "gov_report_00", "input_tokens": 128, "decode_steps": 4, "mode": "strict_plus_synthetic_disjoint_and_overlap_boundaries"},
+    "required_checks": [
+      "real_pretrained_weights", "closed_loop_sparse_decoding", "vectorized_selector_vs_scalar_oracle",
+      "exact_selected_set", "trace_to_consumer_equality", "sparse_vs_masked_dense",
+      "gqa_mapping", "k_bound", "deterministic_replay", "block_byte_accounting"
+    ],
+    "failure_action": "SEMANTIC_SCALEUP_FAILED and stop Model B collection; thresholds are not weakened"
+  },
+  "scale_matrix": {
+    "A1": {"model": "model_a", "setting": "a_1024", "input_tokens": 1024, "decode_steps": 128, "pool_ranks_per_workload": [0, 14], "train": 6, "validation": 4, "primary_test": 5, "required": true},
+    "A2": {"model": "model_a", "setting": "a_2048", "input_tokens": 2048, "decode_steps": 128, "pool_ranks_per_workload": [0, 14], "train": 6, "validation": 4, "primary_test": 5, "required": true},
+    "A3": {"model": "model_a", "setting": "a_4096", "input_tokens": 4096, "decode_steps": 128, "pool_ranks_per_workload": [0, 19], "train": 6, "validation": 4, "primary_test": 10, "required": true, "primary_model_a": true},
+    "B1": {"model": "model_b", "setting": "b_2048", "input_tokens": 2048, "decode_steps": 128, "pool_ranks_per_workload": [0, 14], "train": 6, "validation": 4, "primary_test": 5, "required": true, "primary_model_b": true},
+    "B2": {"model": "model_b", "setting": "b_4096", "input_tokens": 4096, "decode_steps": 128, "pool_ranks_per_workload": [0, 12], "train": 6, "validation": 4, "primary_test": 3, "required": false, "attempt_if": "all required suites valid, free disk >=200GB, B1 has zero invalid requests, and B1 median collection time <=1200 seconds"}
+  },
+  "collection": {
+    "path": "qualified fast Quest-reference packed collection",
+    "closed_loop": true,
+    "trace_format": "packed plus normalized demand trace",
+    "atomic_per_request": true,
+    "resume": true,
+    "retry_partial_explicitly": true,
+    "partial_requests_eligible": false,
+    "validation_events": "first, midpoint, final, and every 100th step-layer event",
+    "selected_pages_unchanged": true,
+    "attention_output_unchanged": true,
+    "host_kv_authoritative": true,
+    "replacement": "independent request-layer LRU"
+  },
+  "staging": {
+    "order": ["semantic_gates", "A3", "A1", "A2", "B1", "B2_if_eligible"],
+    "early_no_go_after_A3": "if primary A3 saving versus TunedUniform at 2% is below 5% or any workload regression exceeds 10%, stop remaining optional collection; required Model B is still attempted unless semantics or hardware reliability blocks it",
+    "model_c": "not run"
+  },
+  "splits": {
+    "primary": "per workload: ranks 0-5 train, 6-9 validation, 10-19 fixed public test; A1/A2/B1 use test ranks 10-14; B2 uses 10-12",
+    "primary_test_never_training_or_validation": true,
+    "development_cv": [
+      {"fold": "cv_fold_0", "rotation": 0, "train": 6, "validation": 2, "test": 2},
+      {"fold": "cv_fold_1", "rotation": 3, "train": 6, "validation": 2, "test": 2},
+      {"fold": "cv_fold_2", "rotation": 6, "train": 6, "validation": 2, "test": 2}
+    ],
+    "development_cv_scope": "only ranks 0-9; fixed public test ranks 10-19 never appear",
+    "leave_one_workload_out": "train and validate only on the other two workloads; evaluate the target workload fixed public test once"
+  },
+  "capacity_multipliers": [1.0, 1.125, 1.25, 1.375, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0],
+  "capacity_rounding": "ceil(multiplier * model k_bound)",
+  "uniform_baselines": {
+    "Uniform1K": 1.0,
+    "Uniform1.5K": 1.5,
+    "Uniform2K": 2.0,
+    "Uniform3K": 3.0,
+    "Uniform4K": 4.0,
+    "TunedUniform": "for each allowance, training-only minimum candidate multiplier whose training traffic is <= Uniform2K training traffic * (1+allowance); deterministic ties use lower traffic then multiplier; applied unchanged to validation and test"
+  },
+  "profile_families": {
+    "FullLayerProfile": "one capacity per sparse layer",
+    "TwoBandProfile": "normalized equal-depth contiguous bands",
+    "FourBandEqualDepthProfile": "normalized equal-depth contiguous bands; primary",
+    "SevenBandEqualDepthProfile": "normalized equal-depth contiguous bands",
+    "Experiment4AProfileTransferred": "diagnostic Model B shape: normalized bands [4/3,4/3,5/3,5/3] * k_bound, rounded up",
+    "PerRequestLayerOracle": "complete held-out curves; offline_only and uses_future_information"
+  },
+  "band_rounding": "for n sparse layers and b bands, boundary i is floor(i*n/b); last band includes all remainder; boundaries frozen from normalized depth",
+  "training_objectives": {
+    "matched_traffic_references": ["Uniform2K", "TunedUniform", "Uniform3K"],
+    "traffic_allowances": [0.0, 0.01, 0.02, 0.05],
+    "objective": "minimum aggregate training profile HBM with training traffic within reference allowance",
+    "solver": "exact multiple-choice dynamic programming; two/four/seven-band exhaustive validation on reduced spaces",
+    "tie_break": ["primary objective", "secondary traffic", "lexicographic capacity vector"]
+  },
+  "regularization": {
+    "candidates": ["none", "shrink_25pct_to_uniform", "shrink_50pct_to_uniform", "adjacent_smooth_0.25_0.5_0.25", "limit_7_levels", "limit_4_levels"],
+    "selection_data": "validation requests only",
+    "selection": "minimum validation slots among candidates satisfying the validation reference traffic allowance; ties use traffic, distinct levels, checksum",
+    "test_adjustment": false
+  },
+  "matched_hbm": {
+    "budgets": ["Uniform1.5K", "Uniform2K", "TunedUniform@2pct", "Uniform3K"],
+    "objective": "minimum training traffic at or below budget",
+    "equal_budget_reporting": "reserve the full reference budget; report optimizer-used slots and deterministic unused slack separately",
+    "meaningful_gain_floor": "single-digit block differences are explicitly negligible"
+  },
+  "cross_scale": {
+    "context_transfer": ["A1_train_to_A2_test", "A1_train_to_A3_test", "A2_train_to_A3_test"],
+    "decode_horizon_transfer": "train curves truncated to completed steps 0-63; apply frozen profile to 128-step held-out events",
+    "cross_model": "normalized band utility Spearman, early/late ratio, retrained shape agreement, and diagnostic Experiment4A shape transfer"
+  },
+  "statistics": {
+    "unit": "request",
+    "bootstrap_seed": 42004,
+    "bootstrap_resamples": 10000,
+    "confidence": 0.95,
+    "reported": ["mean", "median", "IQR", "paired bootstrap confidence interval", "worst request", "per-workload aggregate"],
+    "non_independent_units_forbidden": ["layers", "heads", "pages", "events"]
+  },
+  "primary_comparison": {
+    "family": "FourBandEqualDepthProfile",
+    "allowance": 0.02,
+    "strongest_reference": "TunedUniform",
+    "also_required": "Uniform2K",
+    "uniform3k_secondary_only": true
+  },
+  "verdict_precedence": [
+    "SEMANTIC_SCALEUP_FAILED if required semantic parity fails",
+    "INCONCLUSIVE_NEED_MORE_SCALE if any required suite is incomplete or coverage/confidence is insufficient",
+    "NO_GO_STATIC_LAYER_PROFILE if A3 or B1 saving versus TunedUniform is <5%, long-scale effect reverses, or workload regression >10%",
+    "STRONG_GO_STATIC_LAYER_PROFILE if every strong criterion passes",
+    "GO_STATIC_LAYER_PROFILE_NEEDS_RUNTIME if both models save >=10% versus TunedUniform, aggregate traffic <=3%, and no workload exceeds 10%",
+    "MODEL_SPECIFIC_PROFILE_ONLY if Model A passes its strong scale gate but Model B saves <10% or has materially different behavior",
+    "otherwise INCONCLUSIVE_NEED_MORE_SCALE"
+  ],
+  "strong_go_thresholds": {
+    "model_a_A3_hbm_saving_vs_tuned_uniform_min": 0.20,
+    "model_a_A3_traffic_regression_max": 0.02,
+    "model_a_A3_worst_request_max": 0.05,
+    "model_b_B1_hbm_saving_vs_tuned_uniform_min": 0.15,
+    "model_b_B1_traffic_regression_max": 0.03,
+    "model_b_B1_worst_request_max": 0.07,
+    "workloads_meeting_saving_10pct_traffic_3pct_min": 2,
+    "catastrophic_workload_regression_max": 0.10,
+    "compact_benefit_retention_min": 0.80,
+    "future_feature_reads": 0,
+    "decode_steps": 128
+  },
+  "non_goals": [
+    "production runtime", "dynamic allocator", "shadow cache", "MAP-KV", "SGLang modification",
+    "HiSparse modification", "TPOT or throughput benchmark", "fallback traces", "official Quest kernel claim",
+    "test-set tuning", "future K_peak", "automatic runtime integration", "novelty claim"
+  ],
+  "checkpointing": {
+    "atomic": true,
+    "resume": true,
+    "trace_key": ["suite_id", "pool_id"],
+    "curve_key": ["suite_id", "pool_id", "layer_id", "capacity", "end_step"],
+    "profile_key": ["suite_id", "fold", "family", "reference", "allowance"]
+  }
+}

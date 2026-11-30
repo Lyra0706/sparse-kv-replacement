@@ -1,0 +1,83 @@
+{
+  "experiment": "Experiment 5 — Scaled Placement Headroom Consolidation",
+  "frozen_at": "2026-08-27 America/New_York",
+  "status": "preregistered_before_new_results",
+  "cpu_only": true,
+  "trace_collection": false,
+  "new_policy": false,
+  "block_bytes": 4096,
+  "primary_partition": {
+    "source": "Experiment-4B held-out test split",
+    "A3_requests": 30,
+    "B1_requests": 15,
+    "workloads": ["qasper", "hotpotqa", "gov_report"]
+  },
+  "suites": {
+    "A3": {"model": "SmolLM2-135M", "input_tokens": 4096, "decode_steps": 128, "k_bound": 72, "capacities": [72, 108, 144, 216, 288]},
+    "B1": {"model": "SmolLM2-360M-Instruct", "input_tokens": 2048, "decode_steps": 128, "k_bound": 120, "capacities": [120, 180, 240, 360, 480]}
+  },
+  "capacity_ratios": [1.0, 1.5, 2.0, 3.0, 4.0],
+  "fixed_allocation_ratios": [1.5, 2.0, 3.0],
+  "primary_ratio": 2.0,
+  "semantics": {
+    "domain": "request-layer independent empty cache",
+    "atomic": true,
+    "sequential_row_replay": false,
+    "charge": "event-start demanded nonresident blocks excluding same-event births",
+    "generated_writes": "GPU-local, installed, never H2D-charged",
+    "lru_seed": 0,
+    "belady": "exact earliest-next-use unified-set retention with mandatory writes and logical-block tie break",
+    "compulsory_floor": "no prefetch, first legal host-only demand charged once, infinite retention, generated blocks uncharged"
+  },
+  "labels": {
+    "EventAtomicLRU": {"uses_future_information": false, "offline_only": false},
+    "EventAtomicBelady": {"uses_future_information": true, "offline_only": true},
+    "OfflineCapacityOracleLRU": {"uses_future_information": true, "offline_only": true},
+    "DemandOnlyInfiniteRetention": {"uses_future_information": false, "offline_only": true}
+  },
+  "causal_candidates": ["TunedUniform", "FullLayerProfile", "SevenBand", "FourBand", "TwoBand"],
+  "statistics": {"unit": "request", "bootstrap_resamples": 10000, "bootstrap_ci": 0.95, "base_seed": 52005},
+  "decision_rule": {
+    "precedence": ["SEMANTIC_OR_ORACLE_REGRESSION", "PLACEMENT_STILL_HAS_DEPLOYABLE_HEADROOM", "GO_CAL_PLACEMENT_LIMITS_CHARACTERIZATION", "INCONCLUSIVE_CHARACTERIZATION"],
+    "deployable_substantial_gain_percent": 10.0,
+    "deployable_small_gain_percent": 5.0,
+    "oracle_material_gain_percent": 10.0,
+    "oracle_deployable_margin_percentage_points": 5.0,
+    "compulsory_fraction_min_percent": 50.0,
+    "historical_fourband_saving_percent": 50.0,
+    "scaled_saving_fraction_of_historical_max": 0.5,
+    "horizon_regression_min_percent": 3.0
+  },
+  "frozen_inputs": [
+    {"path": "analysis/layer_profile_scaleup/experiment_plan.json", "bytes": 11619, "sha256": "d31858b7b5e87f0bb60a600877498d5e2bbb395614d878a90542f9a380203875"},
+    {"path": "analysis/layer_profile_scaleup/analysis_code_manifest.csv", "bytes": 2395, "sha256": "6330875ae73210afeeccd0326f88e61928ef06ed42732f9544d901007f714b42"},
+    {"path": "analysis/layer_profile_scaleup/results/split_manifest.csv", "bytes": 23142, "sha256": "91165e50e5ccd7a4a37e3f78223637e804f6e34c9026f555d93c9313c245e888"},
+    {"path": "analysis/layer_profile_scaleup/selector_bound_contract.md", "bytes": 1246, "sha256": "0415bd37c81eef8e1d3badc51d6388ea399c3e18488c703ffb95af504e4b12fc"},
+    {"path": "analysis/layer_profile_scaleup/results/selector_bound_proof.json", "bytes": 4759, "sha256": "719e989161168f07882bee7db6a8d8d3c0488c4271a89761102c9a98ae8533a2"},
+    {"path": "analysis/layer_profile_scaleup/suites/A3.json", "bytes": 3614325, "sha256": "145fc2de0a61c282d51b97616f7a4e24fe0418fffdd2c726dd29f8963b8a3ab4"},
+    {"path": "analysis/layer_profile_scaleup/suites/B1.json", "bytes": 1381645, "sha256": "7135f2899b6c432724a13d3b71240b8b0c16a8139612e622007ff02aad837388"},
+    {"path": "analysis/layer_profile_scaleup/trace_manifests/A3.csv", "bytes": 106402, "sha256": "0afe0b96ad8d8f1d67822eb52193045886f13fdf74028ed7ba85905c2125a453"},
+    {"path": "analysis/layer_profile_scaleup/trace_manifests/B1.csv", "bytes": 80417, "sha256": "6066cfb163e01c5773878a11a37740f97a06cc54239a50fb38d65f757e3a0b85"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/A3/event_cache_rollup.csv", "bytes": 20336, "sha256": "e45e83810ba0f80214f39fa16627cb8ba0eef7336875fe53237b048dcc448b5e"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/A3/event_cache_rollup.json", "bytes": 316, "sha256": "3dea195983413bb8bb41e892556c13db217824fd077a0a82535a8f1ac05b91b5"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/B1/event_cache_rollup.csv", "bytes": 15301, "sha256": "d9f9c8164cfd1af895a28c8c65827c096e31a608e55ddd6737b17e1fdae50f7e"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/B1/event_cache_rollup.json", "bytes": 316, "sha256": "c0fd985237252cf6a521b5166f2380e6e20475eef62fa30cafca1f730f7b4a16"},
+    {"path": "analysis/layer_profile_scaleup/results/domain_curves_A3.csv", "bytes": 6284573, "sha256": "e6d9448549278eda71abfba984e114ef1a20ddc480d25ee860a1ce53ff2881e0"},
+    {"path": "analysis/layer_profile_scaleup/results/domain_curves_B1.csv", "bytes": 6129158, "sha256": "5aee6faa7459bad0c1e9d58411ba2326eb1e3e6485db3517feef328e0a9b35ab"},
+    {"path": "analysis/layer_profile_scaleup/results/uniform_baselines.csv", "bytes": 2221, "sha256": "520607f40e1f1d371f662f0a0546bf67579553a1128ecb5f8666f0355a957e7b"},
+    {"path": "analysis/layer_profile_scaleup/results/tuned_uniform.csv", "bytes": 8507, "sha256": "9c0a1140764753083df711ec02440dac67ebbfead84c3df5c5de2f92483788f1"},
+    {"path": "analysis/layer_profile_scaleup/results/matched_traffic_results.csv", "bytes": 157765, "sha256": "4293ff6a71d627917d434e9cb8ed0df2f42f3aef9e22800ea7dad9ef87606363"},
+    {"path": "analysis/layer_profile_scaleup/results/matched_hbm_results.csv", "bytes": 32679, "sha256": "07f8f88347397f1c3811ae6417036212077b9ba6d2ea01b77421f4a7b3ff1dfc"},
+    {"path": "analysis/layer_profile_scaleup/results/profile_allocations.csv", "bytes": 2981420, "sha256": "f2db938a8568536ea17b4fd76556a9da29cb3996aba51f61ca209d15064d5d56"},
+    {"path": "analysis/layer_profile_scaleup/results/per_workload_metrics.csv", "bytes": 304637, "sha256": "83e6276bdd1afdcd26dee4ca21476ab04b4b4ec27ba702c2b9bbec96fd2c529c"},
+    {"path": "analysis/layer_profile_scaleup/results/context_transfer.csv", "bytes": 751, "sha256": "31c897277cdf60da6a0c1b99edcea6131270bd921b564ab8e876dc797418c9b6"},
+    {"path": "analysis/layer_profile_scaleup/results/decode_horizon_transfer.csv", "bytes": 1079, "sha256": "acf898557e702750b14629cd0fe3d04c66b782987cda6c145f29eee1c6152893"},
+    {"path": "analysis/layer_profile_scaleup/results/go_no_go_decision.json", "bytes": 6689, "sha256": "43bb0e6240e4fc1aeb702fbafb36bf24177d78c8c25cb6026e10a7e1919d9353"},
+    {"path": "analysis/promotion_regret_characterization/results_v3/public_characterization/policy_summary.csv", "bytes": 20463, "sha256": "501972317e8cddfe65ceb4d37d7206c6bc615a15ed594ffcfbe4463658ca6d65"},
+    {"path": "analysis/promotion_regret_characterization/results_v3/public_characterization/event_cache_manifest.json", "bytes": 4084, "sha256": "6dc2f759966f76aec833fe4f883f92e46ac3061edcfa4d9cfbe8ffb3d88837e0"},
+    {"path": "analysis/hbm_capacity_allocation_characterization/results_v2/allocation_summary.csv", "bytes": 117800, "sha256": "6355a7dffcc89b81d7862d209b20b8d9677a042a07adf6ac8309a9053b2ccb5f"},
+    {"path": "analysis/hbm_capacity_allocation_characterization/results_v2/go_no_go_decision.md", "bytes": 1552, "sha256": "ee117d4f4607766349fa7a05f67fb79b0b57231d88976db2616d3604606ae2c4"},
+    {"path": "analysis/layer_profile_transferability/results/go_no_go_decision.md", "bytes": 1815, "sha256": "a00a4e10dae1249a9b67380b0da9c063425faa8d4a1111c844ab49c057259432"}
+  ],
+  "immutable_after_hash": true
+}

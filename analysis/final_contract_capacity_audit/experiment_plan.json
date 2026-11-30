@@ -1,0 +1,130 @@
+{
+  "experiment": "Experiment 7 — Placement-Contract Correctness and Same-Trace Capacity Control",
+  "frozen_at": "2026-09-04 America/New_York",
+  "freeze_wording": "frozen before result inspection",
+  "formal_preregistration": false,
+  "cpu_only": true,
+  "gpu_or_model_trace_collection": false,
+  "qwen_branch": "permanently_terminated_do_not_resume",
+  "paper_rewrite": false,
+  "protected_input_manifest": {
+    "path": "analysis/final_contract_capacity_audit/protected_input_manifest.csv",
+    "sha256": "a2a1db79ae48229868eef26131cfa85700579206d4689952054594d7e6b3eb7f",
+    "coverage": "386 rows including full SHA-256 checks of all 84 selected event payloads and block maps"
+  },
+  "suites": {
+    "A1": {"model": "SmolLM2-135M", "model_key": "model_a", "context_tokens": 1024, "decode_steps": 128, "requests": 15, "layers": 28, "kv_heads": 3, "k_bound": 72},
+    "A2": {"model": "SmolLM2-135M", "model_key": "model_a", "context_tokens": 2048, "decode_steps": 128, "requests": 15, "layers": 28, "kv_heads": 3, "k_bound": 72},
+    "A3": {"model": "SmolLM2-135M", "model_key": "model_a", "context_tokens": 4096, "decode_steps": 128, "requests": 30, "layers": 28, "kv_heads": 3, "k_bound": 72},
+    "B1": {"model": "SmolLM2-360M-Instruct", "model_key": "model_b", "context_tokens": 2048, "decode_steps": 128, "requests": 15, "layers": 30, "kv_heads": 5, "k_bound": 120},
+    "B2": {"model": "SmolLM2-360M-Instruct", "model_key": "model_b", "context_tokens": 4096, "decode_steps": 128, "requests": 9, "layers": 30, "kv_heads": 5, "k_bound": 120}
+  },
+  "baseline_uniform2k_exact_blocks": {
+    "A1": {"lru": 43294, "belady": 43161, "demand_only_first_fetch_floor": 43161},
+    "A2": {"lru": 60618, "belady": 56855, "demand_only_first_fetch_floor": 56753},
+    "A3": {"lru": 165315, "belady": 139832, "demand_only_first_fetch_floor": 137758},
+    "B1": {"lru": 95176, "belady": 92128, "demand_only_first_fetch_floor": 92078},
+    "B2": {"lru": 67196, "belady": 61368, "demand_only_first_fetch_floor": 61241}
+  },
+  "page_contract": {
+    "domain": "independent request-layer cache",
+    "page_size_tokens": 16,
+    "origin": {
+      "PREFILL_ORIGIN": "logical page exists before decode and is never first introduced by a generated-page birth",
+      "DECODE_ORIGIN": "logical page is first introduced by an event new_page_birth set",
+      "UNKNOWN": "conflicting or insufficient event metadata"
+    },
+    "decode_start_residency": "empty finite and floor resident sets; every prefill-origin page is HOST_ONLY",
+    "initial_residency_capacity_independent": true,
+    "generated_page_lifecycle": "GPU-local birth; host write-through is represented by write membership but incurs no H2D; write installs and protects the page for the event; finite policies may evict it later; the floor never evicts it",
+    "partial_page_update": "GPU-local update of the already-existing decode page; zero direct H2D; write protects and leaves it resident",
+    "event_order": [
+      "freeze event-start resident state",
+      "classify the selected demand set atomically",
+      "charge only demanded nonresident host-backed pages, excluding same-event GPU births",
+      "install demanded pages for finite unified replay",
+      "apply generated KV update or page birth and host write-through",
+      "install/protect generated write pages",
+      "evict unprotected pages to finite capacity",
+      "update deterministic recency or future-use state"
+    ]
+  },
+  "demand_floor": {
+    "name": "demand_only_first_fetch_floor",
+    "initial_state": "identical empty decode-start resident set used by finite policies",
+    "prefetch": false,
+    "eviction": false,
+    "charge": "one H2D for a demanded host-only page when absent; never charge a same-event GPU birth",
+    "retention": "retain forever every page made resident by initial state, GPU birth/update, or legal demand fetch",
+    "capacity_dependence": false
+  },
+  "capacity_sweep": {
+    "ratios": [1.0, 1.5, 2.0, 3.0, 4.0],
+    "rounding_rule": "exact integer multiplication ratio times configuration-derived K_bound; no observed K_peak",
+    "model_a_capacities": [72, 108, 144, 216, 288],
+    "model_b_capacities": [120, 180, 240, 360, 480],
+    "trace_control": "complete immutable demand/write/birth event stream held fixed within each request",
+    "policies": ["event_atomic_lru", "matched_capacity_event_atomic_belady", "demand_only_first_fetch_floor"],
+    "reuse_rule": "reuse an exact row only after trace, event-cache, capacity, cache-scope, horizon, write-order, policy, and result checks pass"
+  },
+  "metrics": {
+    "block_bytes": 4096,
+    "E": "(M_LRU(B)-C(B))/M_LRU(B)",
+    "H_B": "(M_LRU(B)-M_Belady(B))/M_LRU(B)",
+    "eta_B": "(M_LRU(B)-M_Belady(B))/(M_LRU(B)-C(B)) when denominator is positive",
+    "traffic_weighted": "ratio of summed block counts",
+    "request_macro": "arithmetic mean of request-level ratios",
+    "inferential_unit": "public source/request; variants with the same pool_id remain grouped"
+  },
+  "statistics": {
+    "bootstrap_seed": 77007,
+    "bootstrap_resamples": 10000,
+    "confidence_level": 0.95,
+    "bootstrap_unit": "public source ID",
+    "paired_source_bootstrap": "resample shared source IDs with replacement and recompute the mean paired difference",
+    "weighted_bootstrap": "resample source groups with replacement and recompute the ratio of summed block counts",
+    "macro_bootstrap": "resample source groups with replacement and recompute the request-macro mean"
+  },
+  "paired_capacity_contrasts": [[1.0, 1.5], [1.5, 2.0], [2.0, 3.0], [3.0, 4.0], [1.0, 2.0], [2.0, 4.0]],
+  "curve_classification": {
+    "precision": "exact integer-traffic-derived H_B values",
+    "precedence": ["constant", "monotonically_decreasing", "monotonically_increasing", "single_interior_peak", "single_interior_trough", "non_monotonic_other"],
+    "smoothing": false
+  },
+  "paired_context": {
+    "pairs": [["A1", "A2"], ["A2", "A3"], ["A1", "A3"], ["B1", "B2"]],
+    "join_key": "pool_id",
+    "limitation": "source identity is fixed but longer variants may contain additional prompt/source tokens"
+  },
+  "pair_distribution": {
+    "population": "Experiment-6C immutable all-eligible pair population unless floor correction changes an input metric",
+    "thresholds": [0.05, 0.1],
+    "gap_thresholds_percentage_points": [3, 5, 8, 10],
+    "independence_claim": false
+  },
+  "source_disjoint_matching": {
+    "scope": "separately within each fixed model/context suite",
+    "thresholds": [0.05, 0.1],
+    "edge_rule": "2*abs(raw_i-raw_j)/(raw_i+raw_j) <= threshold",
+    "edge_cost": "exact rational symmetric relative raw-traffic difference only",
+    "objective": ["maximum cardinality", "minimum exact total traffic difference", "lexicographically smallest sorted edge list"],
+    "outcome_blind": true,
+    "validation": "exhaustive enumeration on deterministic small graphs before population matching"
+  },
+  "verdict_rules": {
+    "contract": {
+      "CONTRACT_VALID": "explicit lifecycle, all tests pass, zero decode-origin/initially-resident floor transfers, zero unknowns, and baseline counts unchanged",
+      "TERMINOLOGY_ONLY_CORRECTION": "accounting correct but inherited terminology is too broad",
+      "FLOOR_CLASSIFICATION_BUG": "finite replays correct and floor charge/classification incorrect",
+      "REPLAY_LIFECYCLE_BUG": "finite LRU or Belady state transition incorrect",
+      "INPUT_INTEGRITY_FAILURE": "any protected scientific input mismatch"
+    },
+    "capacity": {
+      "CONTROLLED_CAPACITY_EFFECT_CONFIRMED": "at least 3 of 5 suites have H_B range >=0.03; a paired contrast source-bootstrap CI excludes zero in each model size; not one-request/workload driven; replay/oracle tests pass",
+      "CONTROLLED_CAPACITY_EFFECT_CONFIGURATION_DEPENDENT": "material effect exists only in selected suites, contexts, or workloads",
+      "CONTROLLED_CAPACITY_EFFECT_WEAK": "all 5 suite ranges <0.02 or paired uncertainty dominates",
+      "NOT_EVALUATED_DUE_TO_CONTRACT_FAILURE": "contract correctness failed"
+    }
+  },
+  "immutable_after_hash": true
+}

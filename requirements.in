@@ -1,0 +1,8 @@
+# Unpinned direct runtime dependencies; resolve/pin for a target platform.
+numpy
+scipy
+networkx
+matplotlib
+torch
+transformers
+huggingface_hub

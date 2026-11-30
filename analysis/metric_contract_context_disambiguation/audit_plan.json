@@ -1,0 +1,41 @@
+{
+  "experiment": "Experiment 5A — Metric-Contract Audit and Context/Model Disambiguation",
+  "frozen_at": "2026-08-27 America/New_York",
+  "cpu_only": true,
+  "collect_or_regenerate_gpu_traces": false,
+  "block_bytes": 4096,
+  "suites": {
+    "A1": {"model": "model_a", "context_tokens": 1024, "decode_steps": 128, "test_requests": 15, "k_bound": 72},
+    "A2": {"model": "model_a", "context_tokens": 2048, "decode_steps": 128, "test_requests": 15, "k_bound": 72},
+    "A3": {"model": "model_a", "context_tokens": 4096, "decode_steps": 128, "test_requests": 30, "k_bound": 72},
+    "B1": {"model": "model_b", "context_tokens": 2048, "decode_steps": 128, "test_requests": 15, "k_bound": 120},
+    "B2": {"model": "model_b", "context_tokens": 4096, "decode_steps": 128, "test_requests": 9, "k_bound": 120, "optional_experiment4b_suite": true}
+  },
+  "traffic_allowances": [0.0, 0.01, 0.02, 0.05],
+  "bootstrap": {"resamples": 10000, "base_seed": 55001, "unit": "request"},
+  "inputs": [
+    {"path": "analysis/placement_headroom_consolidation/experiment_plan.json", "bytes": 7722, "sha256": "273cf2d5280467ba68c137de8bfa0bce69232014b2b605985889853e8b0a22c2"},
+    {"path": "analysis/placement_headroom_consolidation/results/headroom_ladder.csv", "bytes": 2439, "sha256": "40055c68da8a85120c94a2c5163a16c664bbccb20e279967b48af0eeb6b05f72"},
+    {"path": "analysis/placement_headroom_consolidation/results/scaled_replacement_results.csv", "bytes": 1101182, "sha256": "d46ea616f55305521c8bf6a99011b2d7c851121880fe63c38c6afdecc2452941"},
+    {"path": "analysis/placement_headroom_consolidation/results/compulsory_traffic.csv", "bytes": 1386175, "sha256": "0fb6cb7f889bdb66d98e570388096a5c920e9f4c7a309418bde751b3ca3aac6f"},
+    {"path": "analysis/placement_headroom_consolidation/results/allocation_headroom.csv", "bytes": 22111, "sha256": "2f2d60745d98014a38a1e99eb392d10ca1a220d0e7cda9945ab316c0a205e6b2"},
+    {"path": "analysis/placement_headroom_consolidation/results/causal_recovery.csv", "bytes": 54626, "sha256": "b092e50a7ff2388fa566b84308a2acac8d56e5056e764fa70ccfac0986d6f8ba"},
+    {"path": "analysis/placement_headroom_consolidation/results/decision.json", "bytes": 2137, "sha256": "848fdb1151227e15ed9c3bd350f5534701325f742ae721afef681415ec708de3"},
+    {"path": "analysis/layer_profile_scaleup/experiment_plan.json", "bytes": 11619, "sha256": "d31858b7b5e87f0bb60a600877498d5e2bbb395614d878a90542f9a380203875"},
+    {"path": "analysis/layer_profile_scaleup/results/split_manifest.csv", "bytes": 23142, "sha256": "91165e50e5ccd7a4a37e3f78223637e804f6e34c9026f555d93c9313c245e888"},
+    {"path": "analysis/layer_profile_scaleup/results/uniform_baselines.csv", "bytes": 2221, "sha256": "520607f40e1f1d371f662f0a0546bf67579553a1128ecb5f8666f0355a957e7b"},
+    {"path": "analysis/layer_profile_scaleup/results/matched_hbm_results.csv", "bytes": 32679, "sha256": "07f8f88347397f1c3811ae6417036212077b9ba6d2ea01b77421f4a7b3ff1dfc"},
+    {"path": "analysis/layer_profile_scaleup/results/matched_traffic_results.csv", "bytes": 157765, "sha256": "4293ff6a71d627917d434e9cb8ed0df2f42f3aef9e22800ea7dad9ef87606363"},
+    {"path": "analysis/layer_profile_scaleup/results/profile_allocations.csv", "bytes": 2981420, "sha256": "f2db938a8568536ea17b4fd76556a9da29cb3996aba51f61ca209d15064d5d56"},
+    {"path": "analysis/layer_profile_scaleup/results/domain_curves_A1.csv", "bytes": 4697745, "sha256": "b13a0ca67cf118b2b73c31b297969baad9ee9e586447d8e463278184b4c3452e"},
+    {"path": "analysis/layer_profile_scaleup/results/domain_curves_A2.csv", "bytes": 4707311, "sha256": "155cd7cb94b23841c4d4f93ece3d96995df393bc031d9d16460e21cd1291af0b"},
+    {"path": "analysis/layer_profile_scaleup/results/domain_curves_A3.csv", "bytes": 6284573, "sha256": "e6d9448549278eda71abfba984e114ef1a20ddc480d25ee860a1ce53ff2881e0"},
+    {"path": "analysis/layer_profile_scaleup/results/domain_curves_B1.csv", "bytes": 6129158, "sha256": "5aee6faa7459bad0c1e9d58411ba2326eb1e3e6485db3517feef328e0a9b35ab"},
+    {"path": "analysis/layer_profile_scaleup/results/domain_curves_B2.csv", "bytes": 5312445, "sha256": "19809b0f399f5adc69f63d5836a832809ae1d6fb6f6500a9d21dbc6bf49d80dd"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/A1/event_cache_rollup.csv", "bytes": 15301, "sha256": "c6ee966e865d96089e5a3e998ff20cedfd7ef00ded206bda8c363250824135fc"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/A2/event_cache_rollup.csv", "bytes": 15301, "sha256": "bcfef97f6404afad74afba3c068cbb66daa0f67d0b95bef1c9bc5e1a9cc3bfdb"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/A3/event_cache_rollup.csv", "bytes": 20336, "sha256": "e45e83810ba0f80214f39fa16627cb8ba0eef7336875fe53237b048dcc448b5e"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/B1/event_cache_rollup.csv", "bytes": 15301, "sha256": "d9f9c8164cfd1af895a28c8c65827c096e31a608e55ddd6737b17e1fdae50f7e"},
+    {"path": "analysis/layer_profile_scaleup/event_caches/B2/event_cache_rollup.csv", "bytes": 13287, "sha256": "cb4d923522159d008d915253e0a59d8395e94fc4a8cbd8997abe8dcccf3eacc1"}
+  ]
+}

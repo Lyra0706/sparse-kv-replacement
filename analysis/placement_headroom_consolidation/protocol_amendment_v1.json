@@ -1,0 +1,17 @@
+{
+  "amendment": "pre-run clerical path resolution only",
+  "frozen_at": "2026-08-27 America/New_York",
+  "results_opened": false,
+  "changes": [
+    {"from": "analysis/layer_profile_scaleup/selector_bound_contract.md", "to": "analysis/layer_profile_scaleup/results/selector_bound_contract.md", "bytes": 1246, "sha256": "0415bd37c81eef8e1d3badc51d6388ea399c3e18488c703ffb95af504e4b12fc"},
+    {"from": "analysis/layer_profile_scaleup/suites/A3.json", "to": "analysis/layer_profile_scaleup/results/suite_manifests/A3.json", "bytes": 3614325, "sha256": "145fc2de0a61c282d51b97616f7a4e24fe0418fffdd2c726dd29f8963b8a3ab4"},
+    {"from": "analysis/layer_profile_scaleup/suites/B1.json", "to": "analysis/layer_profile_scaleup/results/suite_manifests/B1.json", "bytes": 1381645, "sha256": "7135f2899b6c432724a13d3b71240b8b0c16a8139612e622007ff02aad837388"},
+    {"from": "analysis/layer_profile_scaleup/trace_manifests/A3.csv", "to": "analysis/layer_profile_scaleup/traces/A3/discovery_trace_manifest.csv", "bytes": 106402, "sha256": "0afe0b96ad8d8f1d67822eb52193045886f13fdf74028ed7ba85905c2125a453"},
+    {"from": "analysis/layer_profile_scaleup/trace_manifests/B1.csv", "to": "analysis/layer_profile_scaleup/traces/B1/discovery_trace_manifest.csv", "bytes": 80417, "sha256": "6066cfb163e01c5773878a11a37740f97a06cc54239a50fb38d65f757e3a0b85"},
+    {"from": "analysis/layer_profile_scaleup/results/per_workload_metrics.csv", "to": "analysis/layer_profile_scaleup/results/per_workload_results.csv", "bytes": 304637, "sha256": "83e6276bdd1afdcd26dee4ca21476ab04b4b4ec27ba702c2b9bbec96fd2c529c"},
+    {"from": "analysis/promotion_regret_characterization/results_v3/public_characterization/event_cache_manifest.json", "to": "analysis/promotion_regret_characterization/results_v3/public_characterization/event_cache/event_cache_manifest.json", "bytes": 4084, "sha256": "6dc2f759966f76aec833fe4f883f92e46ac3061edcfa4d9cfbe8ffb3d88837e0"},
+    {"from": "analysis/hbm_capacity_allocation_characterization/results_v2/allocation_summary.csv", "to": "analysis/hbm_capacity_allocation_characterization/results/allocation_summary.csv", "bytes": 117800, "sha256": "6355a7dffcc89b81d7862d209b20b8d9677a042a07adf6ac8309a9053b2ccb5f"},
+    {"from": "analysis/hbm_capacity_allocation_characterization/results_v2/go_no_go_decision.md", "to": "analysis/hbm_capacity_allocation_characterization/results/go_no_go_decision.md", "bytes": 1552, "sha256": "ee117d4f4607766349fa7a05f67fb79b0b57231d88976db2616d3604606ae2c4"}
+  ],
+  "substantive_changes": []
+}
